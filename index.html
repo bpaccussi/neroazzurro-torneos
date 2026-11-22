@@ -2105,7 +2105,37 @@ function mfRenderPartidosTarjetas(filas){
 #master-prueba #mf-contenido .mf-agenda-card .team-first,#master-prueba #mf-contenido .mf-agenda-card .team-second{font-size:12px;line-height:1.45}
 #master-prueba #mf-contenido .mf-agenda-card .vs{font-size:11px}
 }
-</style></body></html>
+</style>
+<!-- Mantener la posición horizontal de las llaves durante las actualizaciones automáticas. -->
+<script id="nero-llaves-conservar-desplazamiento">
+(function(){
+  'use strict';
+  const posiciones=new Map();
+  const contenedor=document.getElementById('mf-contenido');
+  if(!contenedor)return;
+  const categoria=()=>document.getElementById('mf-cat')?.value||'';
+  const enLlaves=()=>document.getElementById('mf-vista')?.value==='llaves';
+  const desplazable=()=>contenedor.querySelector('.nm-scroll, .llave-scroll');
+  let restaurando=false;
+  contenedor.addEventListener('scroll',function(e){
+    if(restaurando||!enLlaves())return;
+    const el=e.target;
+    if(el.matches?.('.nm-scroll, .llave-scroll'))posiciones.set(categoria(),el.scrollLeft);
+  },true);
+  const observer=new MutationObserver(function(){
+    if(!enLlaves())return;
+    const el=desplazable();
+    if(!el)return;
+    const guardado=posiciones.get(categoria());
+    if(guardado===undefined||Math.abs(el.scrollLeft-guardado)<1)return;
+    restaurando=true;
+    el.scrollLeft=guardado;
+    restaurando=false;
+  });
+  observer.observe(contenedor,{childList:true,subtree:false});
+})();
+</script>
+</body></html>
 
 <style id="mf-v20-portada-visibility">#home-nuevo .home-layout .mf-portada-acceso{display:block!important;position:relative;z-index:4;margin:18px auto 24px;max-width:760px}#home-nuevo .home-layout .mf-portada-boton{display:block!important;width:100%}#master-2026[hidden]{display:none!important}</style>
 
